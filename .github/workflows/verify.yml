@@ -1,0 +1,23 @@
+name: Sandbox ML
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.15'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pip install -r backend/requirements.txt
+      - run: python -m pytest -q backend
+      - run: npm ci && npm run build && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: |
+          python -m uvicorn backend.main:app &
+          cd frontend
+          npm run dev &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/api/library >/dev/null
+          npm test

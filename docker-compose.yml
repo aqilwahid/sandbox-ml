@@ -1,0 +1,8 @@
+services:
+  lab:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-3}
+    mem_limit: 1g

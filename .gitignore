@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.venv/
+.vscode/
+.taste-skill/
+__pycache__/
+.pytest_cache/
+.env
+*.db
+test-results/
+playwright-report/
+private/
