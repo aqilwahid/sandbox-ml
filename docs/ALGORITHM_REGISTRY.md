@@ -12,6 +12,7 @@ Definisi berada di `backend/registry.py`. Kunci unik memilih jalur hitung di `ba
 | pca | SVD penuh, dua komponen | Proporsi variasi |
 | ma | Rerata bergerak rekursif | Evaluasi temporal dan ramalan lanjutan |
 | q | Q-Learning tabular epsilon-greedy | Lintasan episode dan tabel Q akhir |
-| mlp | MLPClassifier, ReLU dan Adam | Loss per epoch |
+| mlp | MLPClassifier, ReLU dan Adam, partial_fit | Loss serta akurasi latih dan validasi per epoch, akurasi uji akhir |
+| forest | RandomForestClassifier dengan penyeimbangan kelas opsional | Kontribusi fitur berdasarkan penurunan impurity, akurasi dan F1 makro |
 
 Untuk menambah lab, siapkan validasi kompatibilitas, implementasi, tampilan yang sesuai, navigasi, terjemahan dan uji determinisme. Jangan menambahkan kemampuan putar ulang tanpa menyimpan keadaan aktual.

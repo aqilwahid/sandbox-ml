@@ -49,6 +49,8 @@ export type Run = {
 };
 export const terms: Record<string, string> = {
   blobs: "Titik Berkelompok (buatan)|Clustered Dots (synthetic)",
+  bank: "Bank Marketing · Deposito|Bank Marketing · Term deposits",
+  sulutgo: "Bank SulutGo · QRIS (simulasi)|Bank SulutGo · QRIS (simulation)",
   iris: "Bunga Iris|Iris Flowers",
   wine: "Kandungan Wine|Wine Chemistry",
   houses: "Harga Rumah (buatan)|House Prices (synthetic)",
@@ -155,7 +157,16 @@ export function defaults(key: string, lab: Lab, d: DataSet): Config {
     lab: key,
     features: nums
       .filter((x) => x !== target)
-      .slice(0, key === "linear" ? 1 : key === "pca" ? 10 : 2),
+      .slice(
+        0,
+        key === "linear"
+          ? 1
+          : key === "pca"
+            ? 10
+            : target === "Deposito" || target === "Nonaktif 30 hari ke depan"
+              ? 6
+              : 2,
+      ),
     target,
     time: key === "ma" && d.columns[0] === "Tanggal" ? "Tanggal" : "",
     scale: ["mlp", "pca", "knn", "logistic"].includes(key) ? "standard" : "off",

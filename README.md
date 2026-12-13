@@ -4,6 +4,15 @@
 
 Laboratorium machine learning lokal untuk mempelajari bagaimana data, pemilihan fitur dan parameter memengaruhi hasil. Antarmuka dibuka dalam Bahasa Indonesia dengan pilihan bahasa Inggris.
 
+## Mulai di Windows
+
+1. Pasang [Python 3.15](https://www.python.org/downloads/).
+2. Ekstrak **Sandbox-ML-Windows.zip** yang dibagikan pengajar. Jika mengunduh kode sumber langsung dari GitHub, pasang juga [Node.js 24](https://nodejs.org/).
+3. Klik dua kali **START.bat**. Internet diperlukan untuk mengunduh pustaka saat pertama kali dijalankan.
+4. Browser akan membuka [Sandbox ML](http://127.0.0.1:8000). Biarkan terminal terbuka selama praktikum. Untuk berhenti, tutup terminal.
+
+Untuk sesi berikutnya, cukup klik **START.bat** dari folder yang sama. Peserta yang menggunakan paket pengajar tidak perlu memasang Node.js. [Panduan pengajar](docs/DEPLOYMENT.md) menjelaskan cara membuat paket.
+
 ## Percobaan pertama
 
 1. Buka K-Means dan catat inertia serta silhouette. Tombol putar memperlihatkan kembali posisi pusat setiap iterasi.
@@ -12,14 +21,22 @@ Laboratorium machine learning lokal untuk mempelajari bagaimana data, pemilihan 
 
 ## Fitur versi 0.1
 
-- Linear Regression, Logistic Regression, K-Nearest Neighbors, Decision Tree, K-Means, PCA, Moving Average, Grid World dengan Q-Learning dan Multilayer Perceptron.
-- Delapan dataset bawaan, tabel yang dapat diedit, profil statistik, imputasi, penskalaan dan pembagian latih–uji sesuai tugas.
+- Linear Regression, Logistic Regression, K-Nearest Neighbors, Decision Tree, Random Forest, K-Means, PCA, Moving Average, Grid World dengan Q-Learning dan Multilayer Perceptron.
+- Sepuluh dataset bawaan, tabel yang dapat diedit, profil statistik, imputasi, penskalaan dan pembagian latih–uji sesuai tugas.
 - Grafik SVG interaktif, metrik, penjelasan parameter, tantangan singkat, tiga mode belajar dan dua tema.
 - Penyimpanan eksperimen di IndexedDB. Mode Lanjutan menyediakan skrip Python yang berisi data kerja. Simpan skrip di akar proyek lalu jalankan dengan lingkungan Python proyek. Jangan bagikan skrip jika datanya pribadi.
 
-## Instalasi lokal
+## Praktikum klasifikasi
 
-Gunakan Python 3.15, Node.js 24 dan npm. Perintah PowerShell berikut dijalankan dari akar repositori pada cabang `Main`.
+Pilih **Kasus Bank SulutGo** untuk menyimulasikan pendampingan UMKM pengguna QRIS. Dataset berisi 1.200 usaha fiktif di Sulawesi Utara dan Gorontalo. Tentukan provinsi, lalu ubah kuota dari 30 menjadi 60. Berapa usaha tambahan yang teridentifikasi akan berhenti bertransaksi? Bandingkan precision dan recall pada kedua kuota. Semua transaksi dan hasil hanya untuk latihan.
+
+Di **Supervised Learning → Klasifikasi**, pilih **QRIS SulutGo** untuk membandingkan empat algoritma dengan data yang sama. Contoh awal dari Portugal masih tersedia lewat pilihan dataset **Bank Marketing · Deposito**.
+
+Buka **Deep Learning → Multilayer Perceptron**. Klik **Akurasi** atau **Loss** untuk mengubah grafik. Setelah pembagian uji, model menyisihkan sekitar 20% dari sisa data untuk validasi terstratifikasi bila jumlah contoh mencukupi. Kurva validasi membantu memilih jumlah epoch tanpa memakai data uji. Gunakan skor uji hanya untuk evaluasi akhir.
+
+## Instalasi manual untuk pengembang
+
+Gunakan Python 3.15 dan Node.js 24. Jalankan dari akar repositori.
 
 ```powershell
 python -m venv .venv
@@ -29,7 +46,7 @@ npm.cmd --prefix frontend run build
 .venv/Scripts/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Buka [Sandbox ML](http://127.0.0.1:8000). Di Linux atau macOS, ganti `.venv/Scripts/python` dengan `.venv/bin/python` dan `npm.cmd` dengan `npm`. API memakai FastAPI, Pandas, NumPy dan scikit-learn. React dan TypeScript dibangun memakai Vite. Aplikasi tidak membutuhkan kunci API.
+Di Linux atau macOS, jalankan `python3 start_lab.py` untuk penyiapan otomatis dengan Python dan Node.js terpasang. Untuk instalasi manual ganti `.venv/Scripts/python` dengan `.venv/bin/python` dan `npm.cmd` dengan `npm`.
 
 ## Pengembangan dan pengujian
 
@@ -42,10 +59,6 @@ npm.cmd --prefix frontend run build
 ```
 
 Playwright lokal memerlukan Google Chrome, server Vite pada port 5173 dan API pada port 8000. [Panduan pengujian](docs/TESTING.md) merinci cakupannya.
-
-## Docker dan konfigurasi
-
-Jalankan `docker compose up --build` lalu buka port 8000. Hentikan dengan `docker compose down`. Konfigurasi ini belum diuji lokal. Compose membaca `.env` seperti contoh di `.env.example`. Untuk PowerShell langsung, tetapkan `$env:MAX_UPLOAD_MB=3` sebelum menjalankan backend.
 
 ## Data dan batasan
 

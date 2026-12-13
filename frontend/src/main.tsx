@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { set, values, del } from "idb-keyval";
 import {
   PanelLeft,
+  Landmark,
   Home,
   Map,
   Database,
@@ -52,10 +53,13 @@ import {
 } from "./core";
 import { Profile, Editor, Upload as ImportData } from "./Studio";
 import { Chart } from "./Chart";
+import { SulutGoCase } from "./SulutGoCase";
+import { BankCase, Importance } from "./BankCase";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 const root = createRoot(document.getElementById("root")!);
 const titles: Record<string, string> = {
+  classification: "Klasifikasi|Classification",
   home: "Beranda|Home",
   road: "Peta Pembelajaran|Learning Path",
   studio: "Studio Dataset",
@@ -66,7 +70,11 @@ const titles: Record<string, string> = {
   settings: "Pengaturan|Settings",
 };
 const groups: [string, typeof Home, string[]][] = [
-  ["Supervised Learning", Workflow, ["linear", "logistic", "knn", "tree"]],
+  [
+    "Supervised Learning",
+    Workflow,
+    ["logistic", "knn", "tree", "forest", "linear"],
+  ],
   ["Unsupervised Learning", Boxes, ["means", "pca"]],
   ["Reinforcement Learning", Gamepad2, ["q"]],
   ["Time Series", ChartNoAxesCombined, ["ma"]],
@@ -139,6 +147,10 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
   function launch(k: string, current = false) {
     if (
       !current &&
+      !(
+        ["sulutgo", "bank"].includes(name) &&
+        ["classification", "deep"].includes(lib.labs[k].task)
+      ) &&
       lib.labs[k].sample &&
       !index &&
       Object.hasOwn(lib.samples, name) &&
@@ -147,6 +159,13 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
       sample(lib.labs[k].sample, k);
     else configure(defaults(k, lib.labs[k], d));
     open([groups.findIndex((g) => g[2].includes(k))]);
+    select(0);
+    nav("lab");
+  }
+  async function banking() {
+    if (name === "sulutgo") return launch("forest", true);
+    await sample("sulutgo", "forest");
+    open([0]);
     select(0);
     nav("lab");
   }
@@ -358,6 +377,15 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
               {link("home", Home)}
               {link("road", Map)}
               {link("studio", Database)}
+              <button
+                onClick={banking}
+                className={
+                  page === "lab" && name === "sulutgo" && !rl ? "active" : ""
+                }
+              >
+                <Landmark />
+                {t("Kasus Bank SulutGo|Bank SulutGo Case")}
+              </button>
               <h5>{t("Laboratorium|Laboratories")}</h5>
               {groups.map(([name, Icon, keys], i) => (
                 <div key={i}>
@@ -382,6 +410,17 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                   </button>
                   {groupsOpen.includes(i) && (
                     <div className="sub">
+                      {i === 0 && (
+                        <button
+                          className={
+                            page === "classification" ? "active" : "parent"
+                          }
+                          onClick={() => nav("classification")}
+                        >
+                          {t("classification")}
+                          <ChevronRight />
+                        </button>
+                      )}
                       {keys.map((k) => (
                         <button
                           key={k}
@@ -392,11 +431,13 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                         >
                           {k === "means"
                             ? "K-Means"
-                            : k === "pca"
-                              ? "PCA"
-                              : k === "q"
-                                ? "Grid World"
-                                : lib.labs[k].name}
+                            : k === "linear"
+                              ? t("Regresi · Linear|Linear Regression")
+                              : k === "pca"
+                                ? "PCA"
+                                : k === "q"
+                                  ? "Grid World"
+                                  : lib.labs[k].name}
                         </button>
                       ))}
                     </div>
@@ -472,6 +513,47 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
             (page === "lab" || err === "storage" || err === "network") && (
               <p role="alert">{t(err)}</p>
             )}
+          {page === "classification" && (
+            <div className="stack">
+              <p>
+                {t(
+                  "Klasifikasi memprediksi kategori dari contoh yang sudah berlabel. Pilih model untuk mencoba data bunga Iris atau pilih simulasi QRIS Bank SulutGo untuk membandingkan empat model.|Classification predicts categories from labeled examples. Try an Iris model or use the Bank SulutGo QRIS simulation to compare four models.",
+                )}
+              </p>
+              <SulutGoCase open={banking} />
+              <div className="compare">
+                {groups[0][2]
+                  .filter((k) => lib.labs[k].task === "classification")
+                  .map((k) => (
+                    <section key={k} className="card pad">
+                      <h3>{lib.labs[k].name}</h3>
+                      <p>{t(lib.labs[k].about)}</p>
+                      <div className="row wrap">
+                        <button
+                          onClick={async () => {
+                            await sample("iris", k);
+                            select(0);
+                            nav("lab");
+                          }}
+                        >
+                          Iris <ArrowRight />
+                        </button>
+                        <button
+                          onClick={async () => {
+                            if (name === "sulutgo") return launch(k, true);
+                            await sample("sulutgo", k);
+                            select(0);
+                            nav("lab");
+                          }}
+                        >
+                          QRIS SulutGo <ArrowRight />
+                        </button>
+                      </div>
+                    </section>
+                  ))}
+              </div>
+            </div>
+          )}
           {page === "lab" && (
             <div className="workspace">
               <div className="stack">
@@ -497,14 +579,42 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                   <>
                     {r ? (
                       <>
-                        <Chart
-                          original={versions[0]}
-                          data={d}
-                          r={r}
-                          c={c}
-                          edit={edit}
-                          update={update}
-                        />
+                        {!r.loss &&
+                          name === "bank" &&
+                          c.target === "Deposito" &&
+                          r.classes && <BankCase data={d} result={r} />}
+                        {!r.loss &&
+                          name === "sulutgo" &&
+                          c.target === "Nonaktif 30 hari ke depan" &&
+                          r.classes && (
+                            <SulutGoCase run={{ data: d, result: r }} />
+                          )}
+                        {r.importance && (
+                          <Importance
+                            values={r.importance}
+                            names={c.features}
+                          />
+                        )}
+                        {(!r.importance || c.features.length === 2) && (
+                          <Chart
+                            original={versions[0]}
+                            data={d}
+                            r={r}
+                            c={c}
+                            edit={edit}
+                            update={update}
+                          />
+                        )}
+                        {r.loss &&
+                          name === "bank" &&
+                          c.target === "Deposito" && (
+                            <BankCase data={d} result={r} />
+                          )}
+                        {r.loss &&
+                          name === "sulutgo" &&
+                          c.target === "Nonaktif 30 hari ke depan" && (
+                            <SulutGoCase run={{ data: d, result: r }} />
+                          )}
                         <Results r={r} />
                       </>
                     ) : (
@@ -588,7 +698,9 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                     </small>
                     {lab.target && (
                       <label>
-                        {t("Target (yang ingin ditebak)|Target (what to guess)")}
+                        {t(
+                          "Target (yang ingin ditebak)|Target (what to guess)",
+                        )}
                         <select
                           value={c.target}
                           onChange={(e) =>
@@ -730,7 +842,9 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                 ))}
                 {key === "means" && (
                   <label>
-                    {t("Cara menentukan pusat awal|How starting centers are chosen")}
+                    {t(
+                      "Cara menentukan pusat awal|How starting centers are chosen",
+                    )}
                     <select
                       value={c.init}
                       onChange={(e) => update({ init: e.target.value })}
@@ -774,14 +888,18 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                         onChange={(e) => update({ impute: e.target.value })}
                       >
                         <option value="off">
-                          {t("Jangan isi (tolak data kosong)|Don't fill (reject empty data)")}
+                          {t(
+                            "Jangan isi (tolak data kosong)|Don't fill (reject empty data)",
+                          )}
                         </option>
                         <option value="mean">{t("Rata-rata|Average")}</option>
                         <option value="median">
                           {t("Nilai tengah (median)|Middle value (median)")}
                         </option>
                         <option value="most_frequent">
-                          {t("Nilai yang paling sering muncul|Most frequent value")}
+                          {t(
+                            "Nilai yang paling sering muncul|Most frequent value",
+                          )}
                         </option>
                       </select>
                       <small>
@@ -884,6 +1002,7 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
           )}
           {page === "home" && (
             <div className="stack">
+              <SulutGoCase open={banking} />
               <p>
                 {t(
                   "Selamat datang! Sandbox ML adalah tempat bermain dengan machine learning, yaitu cara komputer belajar dari data. Pilih satu model di menu kiri, ubah pengaturannya, dan lihat hasilnya berubah langsung. Bingung mulai dari mana? Buka Peta Pembelajaran.|Welcome! Sandbox ML is a place to play with machine learning, which is how computers learn from data. Pick a model in the left menu, change its settings, and watch the results change right away. Not sure where to start? Open the Learning Path.",
@@ -1069,7 +1188,9 @@ function Results({ r }: { r: any }) {
       )}
       {r.future && (
         <p>
-          {t("Ramalan untuk data uji memakai |The forecast for the test data uses ")}
+          {t(
+            "Ramalan untuk data uji memakai |The forecast for the test data uses ",
+          )}
           {r.split}{" "}
           {t(
             "periode pertama saja. Nilai asli di bagian uji hanya dipakai untuk menghitung kesalahan. Ramalan masa depan memakai seluruh rentang yang dipilih.|first periods only. The real values in the test part are only used to measure the error. The future forecast uses the whole selected range.",
@@ -1115,7 +1236,9 @@ function Results({ r }: { r: any }) {
               0,
             )}{" "}
             / {r.testIds.length}{" "}
-            {t("tebakan pada data uji benar.|guesses on the test data were correct.")}{" "}
+            {t(
+              "tebakan pada data uji benar.|guesses on the test data were correct.",
+            )}{" "}
             {t(
               "Pada tabel di bawah, baris adalah kategori sebenarnya dan kolom adalah tebakan model. Angka di diagonal (dari kiri atas ke kanan bawah) adalah tebakan yang benar.|In the table below, rows are the real categories and columns are the model's guesses. The numbers on the diagonal (top left to bottom right) are the correct guesses.",
             )}

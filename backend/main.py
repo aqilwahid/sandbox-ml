@@ -12,6 +12,7 @@ from threadpoolctl import threadpool_limits
 from threading import Lock
 from .registry import labs
 from .engine import train, check
+from .sulutgo import qris_merchants
 
 app = FastAPI()
 limit = int(os.getenv("MAX_UPLOAD_MB", 3))
@@ -68,6 +69,8 @@ def samples():
         random_state=13,
     )
     out = {"blobs": pd.DataFrame(blobs.round(2), columns=["X", "Y"])}
+    out["sulutgo"] = qris_merchants()
+    out["bank"] = pd.read_csv(Path(__file__).with_name("bank.csv"))
     for name in ["iris", "wine", "diabetes", "breast_cancer", "digits"]:
         data = getattr(datasets, "load_" + name)()
         df = pd.DataFrame(data.data, columns=data.feature_names)

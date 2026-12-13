@@ -1,7 +1,23 @@
-# Menjalankan aplikasi
+﻿# Panduan pengajar
 
-Ikuti README dari akar proyek. Jalankan build sebelum memulai FastAPI agar folder frontend/dist terpasang. Ulangi build jika sumber antarmuka berubah. Vite memproksi /api ke 127.0.0.1 port 8000 saat pengembangan.
+## Membuat paket Windows
 
-Docker Compose mengikat layanan ke loopback. Salin .env.example ke .env bila perlu mengatur MAX_UPLOAD_MB. Perintah docker compose down menghentikan kontainer. Penyimpanan IndexedDB mengikuti asal situs termasuk host dan port, sehingga localhost, 127.0.0.1 dan port lain mempunyai riwayat terpisah.
+Buka PowerShell dari akar proyek dengan Python 3.15 dan Node.js 24.
 
-Untuk ruang kelas gunakan satu instans lokal per perangkat. Sebelum publikasi jaringan diperlukan autentikasi, pembatasan permintaan, isolasi pekerja, TLS, kebijakan retensi dan peninjauan keamanan pengurai berkas.
+```powershell
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+python scripts/package_windows.py
+```
+
+Bagikan **Sandbox-ML-Windows.zip** dari folder utama kepada peserta. Buat ulang paket setiap kali aplikasi berubah. ZIP memakai hasil build lokal, menyertakan lisensi dan contoh, serta tidak memuat lingkungan Python, riwayat atau unggahan. Paket ini terpisah dari unduhan kode sumber GitHub.
+
+## Saat praktikum
+
+Peserta memerlukan Python 3.15 dan internet pada instalasi pertama. Ekstrak seluruh arsip, lalu klik dua kali START.bat. Setelah siap, browser membuka http://127.0.0.1:8000. Jika browser tidak terbuka, masukkan alamat tersebut secara manual. Tutup terminal untuk menghentikan server. Gunakan folder dan alamat yang sama pada sesi berikutnya agar pustaka dan riwayat peramban tetap tersedia.
+
+Jika menggunakan kode sumber GitHub, START.bat memerlukan Node.js untuk membangun antarmuka saat frontend/dist belum tersedia. Ulangi build secara manual bila kode antarmuka berubah.
+
+## Pengaturan opsional
+
+Untuk mengatur batas unggahan, jalankan `$env:MAX_UPLOAD_MB=5` di PowerShell sebelum menjalankan `.\START.bat`. Jika port 8000 digunakan aplikasi lain, atur `$env:SANDBOX_PORT=8010`. Port yang berbeda memiliki riwayat terpisah. Server hanya mendengarkan koneksi lokal.

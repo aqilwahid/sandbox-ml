@@ -4,6 +4,7 @@ import pandas as pd
 from sklearn import metrics, __version__
 from sklearn.cluster import kmeans_plusplus
 from sklearn.decomposition import PCA
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.model_selection import train_test_split
@@ -145,7 +146,7 @@ def train(req):
             and abs(round(v / spec["step"]) - v / spec["step"]) < 1e-6,
             "config",
         )
-        if spec["step"] == 1:
+        if isinstance(spec["step"], int):
             p[k] = int(v)
     if key == "q":
         check(all(0 < cell < 24 for cell in req.walls), "config")
@@ -199,6 +200,15 @@ def train(req):
             )
         except ValueError:
             raise ValueError("split")
+    validation = np.array([], dtype=int)
+    if key == "mlp":
+        # Reserve validation before estimating imputation and scaling statistics.
+        counts = y.iloc[ids].value_counts()
+        size = max(len(counts), int(np.ceil(0.2 * len(ids))))
+        if counts.min() >= 2 and len(ids) - size >= len(counts):
+            ids, validation = train_test_split(
+                ids, test_size=size, random_state=p["seed"], stratify=y.iloc[ids]
+            )
     check(not np.isnan(raw[ids]).all(axis=0).any(), "missing")
     if np.isnan(raw).any():
         check(req.impute != "off", "missing")
@@ -232,16 +242,41 @@ def train(req):
         model = DecisionTreeClassifier(
             max_depth=p["depth"], min_samples_leaf=p["leaf"], random_state=p["seed"]
         )
+    elif key == "forest":
+        model = RandomForestClassifier(
+            n_estimators=p["trees"],
+            max_depth=p["depth"],
+            class_weight="balanced" if p["balanced"] else None,
+            random_state=p["seed"],
+            n_jobs=1,
+        )
     else:
         model = MLPClassifier(
             hidden_layer_sizes=(p["units"],),
             learning_rate_init=p["lr"],
             max_iter=p["epochs"],
-            random_state=p["seed"],
+            random_state=np.random.RandomState(p["seed"]),
         )
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always", ConvergenceWarning)
-        model.fit(x[ids], y.iloc[ids])
+        if key == "mlp":
+            train_accuracy, validation_accuracy = [], []
+            classes = np.unique(y.iloc[ids])
+            for _ in range(p["epochs"]):
+                model.partial_fit(x[ids], y.iloc[ids], classes=classes)
+                train_accuracy.append(model.score(x[ids], y.iloc[ids]))
+                if len(validation):
+                    validation_accuracy.append(
+                        model.score(x[validation], y.iloc[validation])
+                    )
+            result.update(
+                trainAccuracy=train_accuracy,
+                validationAccuracy=validation_accuracy,
+                validationIds=validation.tolist(),
+                trainCount=len(ids),
+            )
+        else:
+            model.fit(x[ids], y.iloc[ids])
         result["limit"] = any(
             issubclass(w.category, ConvergenceWarning) for w in caught
         )
@@ -271,12 +306,18 @@ def train(req):
                 ),
             ),
             classes=model.classes_.tolist(),
+            probabilities=model.predict_proba(x[test]).tolist(),
             matrix=metrics.confusion_matrix(
                 y.iloc[test], hat, labels=model.classes_
             ).tolist(),
         )
         if key == "mlp":
             result["loss"] = model.loss_curve_
+        if key == "forest":
+            result["importance"] = model.feature_importances_.tolist()
+        majority = y.iloc[ids].value_counts().idxmax()
+        result["majority"] = majority
+        result["baseline"] = float((y.iloc[test] == majority).mean())
         if key == "tree":
             result["tree"] = export_text(model, feature_names=f, max_depth=5)
         if key == "knn":

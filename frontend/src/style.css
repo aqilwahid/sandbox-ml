@@ -746,3 +746,31 @@ input[type="range"] {
     gap: 12px;
   }
 }
+.bank a {
+  color: var(--accent);
+}
+.bank .metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.bank .metrics > div {
+  padding: 0;
+  border: 0;
+}
+.bank .metrics h2 {
+  font-size: 22px;
+}
+.importance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40% 65px;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0;
+  font-size: 13px;
+}
+.importance progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.importance strong {
+  text-align: right;
+}

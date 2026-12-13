@@ -1,0 +1,11 @@
+Sandbox ML untuk Windows
+
+1. Pasang Python 3.15 dari https://www.python.org/downloads/ jika belum ada.
+2. Ekstrak seluruh ZIP ke folder yang bisa ditulis, misalnya di Documents.
+3. Klik dua kali START.bat. Jika ekstensi disembunyikan, pilih START bertipe Windows Batch File.
+4. Tunggu sampai browser terbuka. Jika perlu, buka http://127.0.0.1:8000
+5. Pilih Kasus Bank SulutGo untuk memulai praktikum.
+
+Saat pertama kali dijalankan, aplikasi mengunduh pustaka Python. Siapkan internet dan biarkan jendela terminal terbuka. Pada pertemuan berikutnya, buka START.bat dari folder yang sama. Untuk berhenti, tutup jendela terminal.
+
+Riwayat eksperimen disimpan di browser yang Anda gunakan. Buka alamat yang sama untuk mengaksesnya kembali.

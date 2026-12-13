@@ -28,18 +28,18 @@ test("chart edits recompute and persist with the original", async ({
   await expect(page.getByText("Tersimpan")).toBeVisible();
   await page.reload();
   await page.getByText("Riwayat Eksperimen").click();
-  await page.getByText("Pulihkan").click();
+  await page.getByRole("button", { name: "Pulihkan", exact: true }).click();
   await expect(first).toHaveText(after);
   await page.locator(".tabs").getByText("Data").click();
   await page.getByText("Data asli").click();
   await page.getByText("Visualisasi", { exact: true }).click();
   await expect(first).toHaveText(before);
 });
-test("nine labs and localization", async ({ page }) => {
+test("ten labs and localization", async ({ page }) => {
   await page.getByText("Ensiklopedia", { exact: true }).click();
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 10; i++) {
     await page.getByText("Buka lab").nth(i).click();
-    await expect(page.locator(".metrics")).toBeVisible();
+    await expect(page.locator("section:not(.bank) > .metrics")).toBeVisible();
     if (i === 6) await expect(page.locator(".graph circle")).toHaveCount(48);
     if (i === 7)
       await expect(page.locator(".gridworld button")).toHaveCount(25);
@@ -68,7 +68,7 @@ test("upload, profile, edit, undo, train and reset", async ({ page }) => {
   await page.getByText("Linear Regression", { exact: true }).click();
   await expect(page.locator(".metrics h2").first()).toHaveText("0");
   await page.getByTitle("Kembalikan pengaturan awal").click();
-  await expect(page.locator(".metrics")).toBeVisible();
+  await expect(page.locator("section:not(.bank) > .metrics")).toBeVisible();
 });
 test("simulation playback and validation", async ({ page }) => {
   await page.getByTitle("Ulangi", { exact: true }).click();
@@ -76,11 +76,9 @@ test("simulation playback and validation", async ({ page }) => {
   await page.getByTitle("Langkah berikutnya").click();
   await expect(page.locator(".transport")).toContainText("Iterasi 1");
   await page.locator("input[type=number]").first().fill("12");
-  await expect(page.getByRole("alert")).toContainText(
-    "Pengaturan tidak valid",
-  );
+  await expect(page.getByRole("alert")).toContainText("Pengaturan tidak valid");
   await page.getByTitle("Kembalikan pengaturan awal").click();
-  await expect(page.locator(".metrics")).toBeVisible();
+  await expect(page.locator("section:not(.bank) > .metrics")).toBeVisible();
 });
 
 test("time range and a changed historical point", async ({ page }) => {
@@ -98,4 +96,32 @@ test("time range and a changed historical point", async ({ page }) => {
   await page.mouse.up();
   await expect(future).not.toHaveText(before);
   await expect(page.locator(".source")).toContainText("v2");
+});
+
+test("classification, bank case and training accuracy", async ({ page }) => {
+  await page.getByText("Supervised Learning", { exact: true }).click();
+  await page.getByText("Klasifikasi", { exact: true }).click();
+  await expect(page.locator(".compare h3")).toHaveCount(4);
+  await page.getByText("Coba kasus Bank SulutGo").click();
+  await expect(page.locator(".importance")).toHaveCount(6);
+  await expect(page.locator(".bank")).toContainText("Simulasi pendidikan");
+  await page.getByLabel("Wilayah pendampingan").selectOption("Gorontalo");
+  await page.getByLabel(/Kuota pendampingan/).press("End");
+  await expect(page.locator(".bank .metrics h2").nth(1)).toHaveText("0");
+  await page.getByLabel("Wilayah pendampingan").selectOption("Sulawesi Utara");
+  await expect(page.locator(".bank")).toContainText("Cakupan");
+  await page.locator("nav").getByText("Logistic Regression").click();
+  await expect(page.locator("h1")).toHaveText("Logistic Regression");
+  await expect(page.locator(".bank")).toContainText("Ketepatan");
+  await page.locator("nav").getByText("Deep Learning").click();
+  await page.locator("nav").getByText("Multilayer Perceptron").click();
+  await expect(page.getByTestId("accuracy-summary")).toContainText("Validasi");
+  await expect(page.locator(".graph polyline")).toHaveCount(2);
+  await page.getByRole("button", { name: "Loss", exact: true }).click();
+  await expect(page.locator(".graph polyline")).toHaveCount(1);
+  await page.getByRole("button", { name: "Akurasi", exact: true }).click();
+  await expect(page.locator(".graph polyline")).toHaveCount(2);
+  await expect(page.getByTestId("accuracy-summary")).toContainText(
+    "Uji akhir (240)",
+  );
 });

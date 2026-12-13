@@ -36,6 +36,12 @@ type Props = {
   update: (s: Partial<Config>) => void;
 };
 export function Chart({ data, original, c, r, edit, update }: Props) {
+  const [metric, setMetric] = useState("accuracy");
+  const accuracy = !!r.trainAccuracy && metric === "accuracy";
+  const asPercent = (v: number) => fmt(Math.round(v * 1000) / 10) + "%";
+  const validation = accuracy
+    ? r.validationAccuracy.map((v: number, i: number) => [i + 1, v * 100])
+    : [];
   const [mode, setMode] = useState(0),
     [full, expand] = useState(false),
     [playing, play] = useState(false),
@@ -86,7 +92,10 @@ export function Chart({ data, original, c, r, edit, update }: Props) {
     : multi
       ? r.testIds.map((i: number, j: number) => [y[i], r.pred[j]].map(Number))
       : r.loss
-        ? r.loss.map((v: number, i: number) => [i + 1, v])
+        ? r.loss.map((v: number, i: number) => [
+            i + 1,
+            accuracy ? r.trainAccuracy[i] * 100 : v,
+          ])
         : (r.points ?? r.raw ?? []);
   const editable =
     series ||
@@ -112,7 +121,12 @@ export function Chart({ data, original, c, r, edit, update }: Props) {
     T = 18,
     B = H - 49;
   function axis(i: number, count: number, a: number, b: number) {
-    const values = all.length ? all.map((row) => row[i] ?? 0) : [0],
+    const values =
+        accuracy && i === 1
+          ? [0, 100]
+          : all.length
+            ? all.map((row) => row[i] ?? 0)
+            : [0],
       lo = Math.min(...values),
       hi = Math.max(...values);
     const gap = (hi - lo || 1) / count,
@@ -151,7 +165,9 @@ export function Chart({ data, original, c, r, edit, update }: Props) {
         : r.points
           ? "PC2"
           : r.loss
-            ? "Loss"
+            ? accuracy
+              ? t("Akurasi (%)|Accuracy (%)")
+              : "Loss"
             : (c.features[1] ?? "0");
   const names = frame
     ? frame.centers.map((_: unknown, i: number) => "Cluster " + (i + 1))
@@ -208,7 +224,7 @@ export function Chart({ data, original, c, r, edit, update }: Props) {
                 : series
                   ? "Hasil peramalan|Forecast"
                   : r.loss
-                    ? "Kesalahan pelatihan|Training loss"
+                    ? "Proses belajar|Learning curves"
                     : multi
                       ? "Aktual dan prediksi|Actual vs predicted"
                       : "Sebaran data|Data distribution",
@@ -240,6 +256,49 @@ export function Chart({ data, original, c, r, edit, update }: Props) {
           </button>
         </div>
       </div>
+      {r.loss && (
+        <>
+          <div className="row wrap">
+            <button
+              className={accuracy ? "active" : ""}
+              aria-pressed={accuracy}
+              onClick={() => setMetric("accuracy")}
+            >
+              {t("Akurasi|Accuracy")}
+            </button>
+            <button
+              className={!accuracy ? "active" : ""}
+              aria-pressed={!accuracy}
+              onClick={() => setMetric("loss")}
+            >
+              Loss
+            </button>
+          </div>
+          <div className="row legend" data-testid="accuracy-summary">
+            <span>
+              {accuracy && <i style={{ background: palette[0] }} />}
+              {t("Latih|Train")} ({r.trainCount}){" "}
+              <strong>{asPercent(r.train)}</strong>
+            </span>
+            {r.validationAccuracy.length > 0 && (
+              <span>
+                {accuracy && <i style={{ background: palette[1] }} />}
+                {t("Validasi|Validation")} ({r.validationIds.length}){" "}
+                <strong>{asPercent(r.validationAccuracy.at(-1))}</strong>
+              </span>
+            )}
+            <span>
+              {t("Uji akhir|Final test")} ({r.testIds.length}){" "}
+              <strong>{asPercent(r.metrics.Accuracy)}</strong>
+            </span>
+          </div>
+          <small>
+            {t(
+              "Persentase menunjukkan prediksi benar setelah putaran terakhir. Data uji hanya dinilai di akhir.|Percentages show correct predictions after the last epoch. Test data is scored only at the end.",
+            )}
+          </small>
+        </>
+      )}
       {path ? (
         <>
           <div className="gridworld">
@@ -398,6 +457,19 @@ export function Chart({ data, original, c, r, edit, update }: Props) {
               })}
             {baseline.length > 0 && line(baseline, "#8993a1")}
             {(series || r.loss) && line(points, palette[0])}
+            {validation.length > 0 && line(validation, palette[1])}
+            {r.loss &&
+              [points, validation]
+                .filter((a) => a.length)
+                .map((a, i) => (
+                  <circle
+                    key={i}
+                    cx={x.map(a.at(-1)[0])}
+                    cy={z.map(a.at(-1)[1])}
+                    r={4}
+                    fill={palette[i]}
+                  />
+                ))}
             {forecast.map((a, i) => (
               <g key={i}>
                 {line(
@@ -520,11 +592,15 @@ export function Chart({ data, original, c, r, edit, update }: Props) {
                     : series
                       ? "Seret titik data ke atas atau ke bawah. Titik baru ditambahkan di bagian akhir.|Drag a data point up or down. New points are added at the end."
                       : "Seret sebuah titik untuk mengubah datanya. Model akan langsung menghitung ulang.|Drag a point to change its data. The model recalculates right away."
-                : r.loss
-                  ? "Kurva ini menunjukkan kesalahan model di setiap putaran latihan (loss). Kesalahan yang kecil pada data latih belum menjamin hasil yang bagus pada data uji.|This curve shows the model's error in each training round (loss). A small error on the training data doesn't guarantee a good result on test data."
-                  : multi
-                    ? "Setiap titik adalah satu tebakan pada data uji.|Each point is one guess on the test data."
-                    : "Gambar dua dimensi bisa menyembunyikan pola yang ada di fitur lainnya.|A two-dimensional picture can hide patterns that live in the other features.",
+                : accuracy
+                  ? validation.length
+                    ? "Setiap epoch adalah satu putaran latihan. Jika akurasi latih naik tetapi akurasi validasi turun, model mungkin mulai menghafal contoh latih.|Each epoch is a training round. Rising training accuracy with falling validation accuracy may signal overfitting."
+                    : "Contoh per kelas terlalu sedikit untuk membuat set validasi terpisah. Grafik hanya menampilkan akurasi latih.|Too few examples per class for separate validation. Only training accuracy is plotted."
+                  : r.loss
+                    ? "Kurva ini menunjukkan kesalahan model di setiap putaran latihan (loss). Kesalahan yang kecil pada data latih belum menjamin hasil yang bagus pada data uji.|This curve shows the model's error in each training round (loss). A small error on the training data doesn't guarantee a good result on test data."
+                    : multi
+                      ? "Setiap titik adalah satu tebakan pada data uji.|Each point is one guess on the test data."
+                      : "Gambar dua dimensi bisa menyembunyikan pola yang ada di fitur lainnya.|A two-dimensional picture can hide patterns that live in the other features.",
             )}
           </small>
         </>

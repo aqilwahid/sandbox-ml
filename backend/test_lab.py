@@ -12,7 +12,11 @@ def setup(key):
     return dict(
         **data,
         lab=key,
-        features=data["columns"][: 1 if key == "linear" else 2],
+        features=(
+            data["columns"][3:-1]
+            if key == "forest"
+            else data["columns"][: 1 if key == "linear" else 2]
+        ),
         target=data["columns"][-1],
         params={k: v["default"] for k, v in spec["params"].items()}
     )
@@ -123,3 +127,64 @@ def test_file_formats_and_rejection():
         ).status_code
         == 413
     )
+
+
+def test_mlp_curves_and_holdout():
+    d = setup("mlp")
+    d["params"]["epochs"] = 8
+    a = run(d).json()
+    assert (
+        len(a["trainAccuracy"]) == len(a["validationAccuracy"]) == len(a["loss"]) == 8
+    )
+    assert a["trainAccuracy"][-1] == a["train"]
+    assert set(a["testIds"]).isdisjoint(a["validationIds"])
+    assert a["trainCount"] + len(a["validationIds"]) + len(a["testIds"]) == len(
+        d["rows"]
+    )
+    for i in a["testIds"]:
+        d["rows"][i][0] = 100
+    b = run(d).json()
+    assert (
+        a["trainAccuracy"] == b["trainAccuracy"]
+        and a["validationAccuracy"] == b["validationAccuracy"]
+    )
+    for i in a["validationIds"]:
+        d["rows"][i][0] = 100
+    assert run(d).json()["loss"] == a["loss"]
+
+
+def test_banking_classification():
+    d = setup("forest")
+    d.update(client.get("/api/sample/bank").json())
+    d["target"] = d["columns"][-1]
+    assert len(d["rows"]) == 1200 and sum(row[-1] == "Ya" for row in d["rows"]) == 134
+    d["features"] = d["columns"][:-1]
+    assert d["target"] == "Deposito" and "duration" not in d["features"]
+    for balanced in [0, 1]:
+        d["params"]["balanced"] = balanced
+        r = run(d).json()
+        assert r["classes"] == ["Tidak", "Ya"]
+        assert len(r["importance"]) == 6 and sum(r["importance"]) == pytest.approx(1)
+        assert r["baseline"] == pytest.approx(sum(r["matrix"][0]) / len(r["testIds"]))
+        assert sum(map(sum, r["matrix"])) == 240
+
+
+def test_qris_outreach():
+    d = setup("forest")
+    assert d["target"] == "Nonaktif 30 hari ke depan"
+    assert len(d["rows"]) == 1200
+    assert len(d["features"]) == 6 and "Provinsi" not in d["features"]
+    assert {row[0] for row in d["rows"]} == {"Sulawesi Utara", "Gorontalo"}
+    assert all(
+        0 <= row[6] <= min(row[5], 30) and row[6] + row[7] <= 30 for row in d["rows"]
+    )
+    for key in ("forest", "logistic", "tree", "knn", "mlp"):
+        d["lab"] = key
+        d["params"] = {k: p["default"] for k, p in labs[key]["params"].items()}
+        r = run(d).json()
+        assert len(r["probabilities"]) == len(r["testIds"]) == 240
+        assert all(sum(p) == pytest.approx(1) for p in r["probabilities"])
+        assert all(
+            r["classes"][p.index(max(p))] == pred
+            for p, pred in zip(r["probabilities"], r["pred"])
+        )
