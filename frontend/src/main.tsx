@@ -72,6 +72,15 @@ const groups: [string, typeof Home, string[]][] = [
   ["Time Series", ChartNoAxesCombined, ["ma"]],
   ["Deep Learning", BrainCircuit, ["mlp"]],
 ];
+const groupHints = [
+  "Model belajar dari contoh yang sudah punya jawaban, lalu menebak jawaban untuk data baru.|The model learns from examples that already have answers, then guesses answers for new data.",
+  "Model mencari pola atau kelompok sendiri dari data yang belum punya jawaban.|The model finds patterns or groups by itself in data that has no answers.",
+  "Agen belajar lewat coba-coba, dengan hadiah untuk pilihan yang bagus.|An agent learns by trial and error, with rewards for good choices.",
+  "Data yang dicatat berurutan menurut waktu, misalnya penjualan tiap bulan.|Data recorded in time order, such as monthly sales.",
+  "Jaringan saraf tiruan yang bisa mempelajari pola yang rumit.|Artificial neural networks that can learn complicated patterns.",
+];
+const modeHint =
+  "Terpandu: ada tantangan untuk dicoba. Eksperimen: tampilan lebih ringkas. Lanjutan: menampilkan rumus, pengaturan tambahan, dan unduhan skrip Python.|Guided: includes challenges to try. Playground: a more compact view. Advanced: shows formulas, extra settings, and a Python script download.";
 const modes = [
   "Mode Terpandu|Guided Mode",
   "Mode Eksperimen|Playground Mode",
@@ -354,6 +363,7 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                 <div key={i}>
                   <button
                     className={page === "lab" && active === i ? "parent" : ""}
+                    title={t(groupHints[i])}
                     onClick={() =>
                       open(
                         groupsOpen.includes(i)
@@ -422,7 +432,7 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
             )}
           </div>
           <div className="row options">
-            <label className="row">
+            <label className="row" title={t(modeHint)}>
               <GraduationCap />
               <select
                 aria-label="Mode"
@@ -502,7 +512,7 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                         {busy
                           ? t("Menghitung model…|Computing model…")
                           : t(
-                              "Periksa pengaturan atau pilih contoh yang sesuai.|Check settings or select a suitable sample.",
+                              "Model belum bisa dijalankan. Baca pesan di atas, atau coba dataset contoh yang cocok dengan model ini:|The model can't run yet. Read the message above, or try a sample dataset that suits this model:",
                             )}{" "}
                         {!busy && !rl && (
                           <button onClick={() => sample(lab.sample)}>
@@ -535,11 +545,11 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                       <>
                         <pre>{JSON.stringify(c, null, 2)}</pre>
                         <button disabled={!r} onClick={python}>
-                          {t("Unduh Python|Download Python")}
+                          {t("Unduh skrip Python|Download Python script")}
                         </button>
                         <small>
                           {t(
-                            "Skrip berisi data eksperimen. Jalankan dari direktori utama proyek dengan dependensi backend.|Includes experiment data. Run from the project root with backend dependencies.",
+                            "Skrip ini sudah berisi data eksperimen kamu. Simpan di folder utama proyek, lalu jalankan dengan Python milik proyek ini.|This script already contains your experiment data. Save it in the project's main folder, then run it with this project's Python.",
                           )}
                         </small>
                       </>
@@ -560,10 +570,10 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                 <div className="row spread">
                   <h3>
                     <SlidersHorizontal />
-                    {t("Konfigurasi|Configuration")}
+                    {t("Pengaturan model|Model settings")}
                   </h3>
                   <button
-                    title={t("Reset parameter|Reset parameters")}
+                    title={t("Kembalikan pengaturan awal|Reset to defaults")}
                     onClick={() => configure(defaults(key, lab, d))}
                   >
                     <RotateCcw />
@@ -578,7 +588,7 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                     </small>
                     {lab.target && (
                       <label>
-                        Target
+                        {t("Target (yang ingin ditebak)|Target (what to guess)")}
                         <select
                           value={c.target}
                           onChange={(e) =>
@@ -614,7 +624,7 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                           </select>
                           <small>
                             {t(
-                              "Urutkan dari periode terlama dengan selang yang sama.|Use equally spaced periods, oldest first.",
+                              "Pakai data yang urut dari periode paling lama, dengan jarak waktu yang sama (misalnya tiap bulan).|Use data ordered from the oldest period, with equal gaps in time (for example, every month).",
                             )}
                           </small>
                         </label>
@@ -649,7 +659,7 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                           />
                           <small>
                             {t(
-                              "Gunakan setidaknya enam periode. Uji memakai bagian terakhir rentang.|Use at least six periods. Testing uses the end of the range.",
+                              "Pilih minimal enam periode. Bagian paling akhir dari rentang ini dipakai untuk menguji ramalan.|Pick at least six periods. The last part of the range is used to test the forecast.",
                             )}
                           </small>
                         </label>
@@ -657,7 +667,8 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                     ) : (
                       <details open={!!err}>
                         <summary>
-                          {t("Fitur|Features")} · {c.features.join(", ") || "—"}
+                          {t("Fitur (bahan untuk menebak)|Features (inputs)")} ·{" "}
+                          {c.features.join(", ") || "—"}
                         </summary>
                         <small>{t("Feature")}</small>
                         {nums
@@ -719,7 +730,7 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                 ))}
                 {key === "means" && (
                   <label>
-                    {t("Inisialisasi centroid|Centroid initialization")}
+                    {t("Cara menentukan pusat awal|How starting centers are chosen")}
                     <select
                       value={c.init}
                       onChange={(e) => update({ init: e.target.value })}
@@ -729,45 +740,53 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                     </select>
                     <small>
                       {t(
-                        "K-Means++ cenderung memilih pusat awal yang berjauhan.|K-Means++ favors well-separated starting centers.",
+                        "K-Means++ memilih pusat awal yang saling berjauhan, jadi hasilnya biasanya lebih stabil. Acak memilih titik sembarang.|K-Means++ picks starting centers that are far apart, so results are usually steadier. Random picks any points.",
                       )}
                     </small>
                   </label>
                 )}
                 {!rl && !ma && (
                   <details open={mode === 2 || err === "missing"}>
-                    <summary>{t("Prapemrosesan|Preprocessing")}</summary>
+                    <summary>{t("Persiapan data|Data preparation")}</summary>
                     <label>
-                      {t("Skala|Scaling")}
+                      {t("Samakan skala angka|Even out number scales")}
                       <select
                         value={c.scale}
                         onChange={(e) => update({ scale: e.target.value })}
                       >
-                        <option value="off">{t("Asli|Original")}</option>
+                        <option value="off">
+                          {t("Tidak diubah|Leave as is")}
+                        </option>
                         <option value="standard">StandardScaler</option>
                         <option value="minmax">Min-Max</option>
                         <option value="robust">RobustScaler</option>
                       </select>
                       <small>
                         {t(
-                          "Standardisasi memakai simpangan baku, Min-Max memakai rentang, Robust memakai kuartil agar pencilan kurang berpengaruh.|Standard uses standard deviation, Min-Max uses range, Robust uses quartiles to limit outlier effects.",
+                          "Menyamakan rentang angka antar kolom supaya kolom berangka besar tidak mendominasi. Standard: memakai rata-rata dan sebaran. Min-Max: mengubah semua angka ke rentang 0–1. Robust: tidak mudah terganggu nilai yang ekstrem (pencilan).|Evens out the range of numbers across columns so columns with big numbers don't dominate. Standard: uses the average and spread. Min-Max: squeezes every number into 0–1. Robust: not easily thrown off by extreme values (outliers).",
                         )}
                       </small>
                     </label>
                     <label>
-                      {t("Isi nilai kosong|Imputation")}
+                      {t("Isi sel yang kosong|Fill empty cells")}
                       <select
                         value={c.impute}
                         onChange={(e) => update({ impute: e.target.value })}
                       >
-                        <option value="off">{t("Tolak|Reject")}</option>
-                        <option value="mean">{t("Rerata|Mean")}</option>
-                        <option value="median">Median</option>
-                        <option value="most_frequent">{t("Modus|Mode")}</option>
+                        <option value="off">
+                          {t("Jangan isi (tolak data kosong)|Don't fill (reject empty data)")}
+                        </option>
+                        <option value="mean">{t("Rata-rata|Average")}</option>
+                        <option value="median">
+                          {t("Nilai tengah (median)|Middle value (median)")}
+                        </option>
+                        <option value="most_frequent">
+                          {t("Nilai yang paling sering muncul|Most frequent value")}
+                        </option>
                       </select>
                       <small>
                         {t(
-                          "Mengganti nilai kosong dengan statistik data latih. Median lebih tahan terhadap pencilan.|Fill missing inputs with training statistics. Median resists outliers.",
+                          "Sel yang kosong diisi dengan angka yang dihitung dari data latih. Nilai tengah lebih aman kalau ada nilai yang ekstrem.|Empty cells are filled with a number worked out from the training data. The middle value is safer when some values are extreme.",
                         )}
                       </small>
                     </label>
@@ -802,24 +821,24 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
               <div className="card pad">
                 <h3>
                   {t(
-                    "Apa yang ingin Anda pelajari?|What would you like to learn?",
+                    "Mau mencoba apa dengan data ini?|What would you like to try with this data?",
                   )}
                 </h3>
                 <p>
                   {t(
-                    "Pilih klasifikasi untuk kategori, regresi untuk angka, atau clustering untuk mencari kelompok tanpa target. Untuk data berurutan, coba Moving Average.|Choose classification for categories, regression for numbers, or clustering for unlabeled groups. Try Moving Average for ordered data.",
+                    "Klasifikasi untuk menebak kategori, regresi untuk menebak angka, dan clustering untuk menemukan kelompok dalam data yang belum punya label. Kalau datanya berurutan menurut waktu, coba Moving Average.|Classification guesses categories, regression guesses numbers, and clustering finds groups in data that has no labels. If your data is in time order, try Moving Average.",
                   )}
                 </p>
                 <p>
                   <strong>
                     {t(
                       nums.length === 0
-                        ? "Tambahkan kolom numerik untuk memulai.|Add numeric columns to begin."
+                        ? "Data ini belum punya kolom angka. Tambahkan minimal satu kolom angka untuk memulai.|This data has no number columns yet. Add at least one number column to begin."
                         : isCategorical
-                          ? "Ada kolom dengan sedikit nilai unik. Pertimbangkan klasifikasi jika itu label kelas.|A column has few unique values. Consider classification if these are labels."
+                          ? "Ada kolom yang isinya hanya beberapa macam nilai. Kalau itu adalah kategori, coba klasifikasi.|One column has only a few different values. If those are categories, try classification."
                           : nums.length > 1
-                            ? "Beberapa fitur numerik tersedia. Coba clustering untuk melihat kelompok atau regresi untuk memprediksi angka.|Multiple numeric features available. Try clustering for groups or regression to predict a number."
-                            : "Jika data diurutkan menurut waktu, coba peramalan.|If rows follow time order, try forecasting.",
+                            ? "Ada beberapa kolom angka. Coba clustering untuk melihat kelompok, atau regresi untuk menebak sebuah angka.|There are several number columns. Try clustering to see groups, or regression to guess a number."
+                            : "Kalau barisnya berurutan menurut waktu, coba peramalan dengan Moving Average.|If the rows are in time order, try forecasting with Moving Average.",
                     )}
                   </strong>
                 </p>
@@ -844,7 +863,7 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                 </div>
                 <small>
                   {t(
-                    "Perlu fitur numerik. PCA dan regresi perlu dua kolom angka. Klasifikasi perlu 2–12 kelas. Pilihan ini saran awal, periksa target dan jumlah contoh di lab.|Numeric inputs required, two for PCA and regression. Classification needs 2–12 labels. Check target and sample size in the lab.",
+                    "Model butuh kolom angka. PCA dan regresi butuh minimal dua kolom angka. Klasifikasi butuh 2–12 kategori. Ini baru saran awal, jadi cek lagi target dan jumlah data di laboratorium.|Models need number columns. PCA and regression need at least two number columns. Classification needs 2–12 categories. This is only a first suggestion, so check the target and the amount of data in the lab.",
                   )}
                 </small>
               </div>
@@ -858,13 +877,18 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
               </div>
               <p>
                 {t(
-                  "Eksperimen tersimpan di peramban ini. Hapus salinan melalui riwayat.|Saved experiments stay in this browser. Remove copies in history.",
+                  "Eksperimen yang kamu simpan hanya ada di peramban (browser) ini. Untuk menghapusnya, buka Riwayat Eksperimen.|Experiments you save stay only in this browser. To delete them, open Experiment History.",
                 )}
               </p>
             </section>
           )}
           {page === "home" && (
             <div className="stack">
+              <p>
+                {t(
+                  "Selamat datang! Sandbox ML adalah tempat bermain dengan machine learning, yaitu cara komputer belajar dari data. Pilih satu model di menu kiri, ubah pengaturannya, dan lihat hasilnya berubah langsung. Bingung mulai dari mana? Buka Peta Pembelajaran.|Welcome! Sandbox ML is a place to play with machine learning, which is how computers learn from data. Pick a model in the left menu, change its settings, and watch the results change right away. Not sure where to start? Open the Learning Path.",
+                )}
+              </p>
               <div className="row wrap">
                 <button className="primary" onClick={() => nav("studio")}>
                   <Upload />
@@ -892,7 +916,7 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                 ))}
                 <small>
                   {t(
-                    "Data sintetis dibuat oleh Sandbox ML (MIT). Contoh lain berasal dari scikit-learn. Lihat sumber dan lisensi dalam dokumentasi dataset.|Synthetic samples by Sandbox ML (MIT). Other samples from scikit-learn. See dataset documentation for sources and licenses.",
+                    "Data buatan dibuat oleh Sandbox ML (lisensi MIT). Contoh lainnya berasal dari scikit-learn. Sumber dan lisensinya ada di dokumentasi dataset.|Synthetic data was made by Sandbox ML (MIT license). The other samples come from scikit-learn. Their sources and licenses are in the dataset documentation.",
                   )}
                 </small>
               </section>
@@ -902,13 +926,13 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
             <>
               <p>
                 {t(
-                  "Bandingkan hasil pada data dan pembagian uji yang sama. Memulihkan eksperimen akan menjalankan ulang model.|Compare runs on the same data and test split. Restoring reruns the model.",
+                  "Bandingkan hasil eksperimen yang sudah kamu simpan. Supaya adil, bandingkan yang memakai data dan porsi data uji yang sama. Tombol Pulihkan membuka kembali eksperimen itu dan menjalankan ulang modelnya.|Compare the experiments you've saved. To keep it fair, compare ones that use the same data and the same test data share. The Restore button reopens an experiment and runs its model again.",
                 )}
               </p>
               {!runs.length && (
                 <p>
                   {t(
-                    "Belum ada eksperimen tersimpan.|No saved experiments yet.",
+                    "Belum ada eksperimen tersimpan. Tekan Simpan di laboratorium untuk menyimpan hasil.|No saved experiments yet. Press Save in a lab to keep a result.",
                   )}
                 </p>
               )}
@@ -975,13 +999,13 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                 <>
                   <p>
                     {t(
-                      "Supervised Learning belajar dari target, Unsupervised Learning mencari pola tanpa target, dan Reinforcement Learning belajar dari imbalan. Time Series dan Deep Learning adalah bidang khusus yang dapat memakai paradigma tersebut.|Supervised learning uses targets, unsupervised learning finds patterns without targets, and reinforcement learning uses rewards. Time series and deep learning are specializations that can use these paradigms.",
+                      "Ada tiga cara dasar mesin belajar. Supervised Learning: belajar dari contoh yang sudah ada jawabannya (target). Unsupervised Learning: mencari pola sendiri dari data tanpa jawaban. Reinforcement Learning: belajar lewat coba-coba dan hadiah. Time Series (data berurutan waktu) dan Deep Learning (jaringan saraf tiruan) adalah bidang khusus yang bisa memakai salah satu cara tersebut.|There are three basic ways a machine learns. Supervised Learning: learning from examples that already have answers (the target). Unsupervised Learning: finding patterns by itself in data without answers. Reinforcement Learning: learning by trial and error with rewards. Time Series (data in time order) and Deep Learning (artificial neural networks) are special areas that can use any of these ways.",
                     )}
                   </p>
                   {page === "road" && (
                     <button onClick={() => nav("studio")}>
                       {t(
-                        "Mulai dengan mengenal fitur dan target di Studio Dataset|Start with features and targets in Dataset Studio",
+                        "Mulai dari sini: kenali fitur dan target di Studio Dataset|Start here: get to know features and targets in Dataset Studio",
                       )}
                     </button>
                   )}
@@ -1014,7 +1038,7 @@ function Results({ r }: { r: any }) {
     <section className="card pad">
       <h3>
         <ChartNoAxesCombined />
-        {t("Hasil evaluasi|Evaluation results")}
+        {t("Hasil dan skor model|Model results and scores")}
       </h3>
       <div className="metrics">
         {Object.entries(r.metrics).map(([k, v]) => (
@@ -1027,28 +1051,28 @@ function Results({ r }: { r: any }) {
       </div>
       {r.points && (
         <p>
-          {t("Dua sumbu ini mempertahankan |Together these two axes retain ")}
+          {t("Dua sumbu ini menangkap |Together these two axes capture ")}
           {fmt(100 * (r.metrics.PC1 + r.metrics.PC2))}%{" "}
           {t(
-            "dari variasi data. Periksa kembali pola yang tampak berimpit pada proyeksi ini.|of the variance. Recheck patterns that overlap in this projection.",
+            "dari variasi data. Titik yang tampak bertumpuk di gambar ini belum tentu benar-benar berdekatan.|of the variation in the data. Points that look stacked in this picture are not necessarily close in the real data.",
           )}
         </p>
       )}
       {r.paths && (
         <p>
-          {t("Agen mencapai tujuan dalam |The agent reached the goal in ")}
+          {t("Agen sampai ke tujuan pada |The agent reached the goal in ")}
           {Math.round(r.metrics.Success * r.paths.length)} / {r.paths.length}{" "}
           {t(
-            "episode pelatihan. Putar ulang episode awal dan akhir untuk melihat apakah lintasannya memendek.|training episodes. Replay early and late episodes to see whether paths got shorter.",
+            "percobaan latihan. Putar ulang percobaan awal dan akhir untuk melihat apakah rutenya jadi lebih pendek.|training attempts. Replay an early and a late attempt to see whether the route got shorter.",
           )}
         </p>
       )}
       {r.future && (
         <p>
-          {t("Ramalan uji menggunakan |The test forecast uses ")}
+          {t("Ramalan untuk data uji memakai |The forecast for the test data uses ")}
           {r.split}{" "}
           {t(
-            "periode pertama. Nilai aktual selama pengujian hanya digunakan untuk mengukur kesalahan. Ramalan masa depan memakai seluruh rentang yang dipilih.|initial periods. Held-out values only measure test error. Future forecasts use the entire selected range.",
+            "periode pertama saja. Nilai asli di bagian uji hanya dipakai untuk menghitung kesalahan. Ramalan masa depan memakai seluruh rentang yang dipilih.|first periods only. The real values in the test part are only used to measure the error. The future forecast uses the whole selected range.",
           )}
         </p>
       )}
@@ -1056,30 +1080,30 @@ function Results({ r }: { r: any }) {
         <p>
           {t(
             r.done
-              ? "Pusat sudah stabil setelah |Centers stabilized after "
-              : "Batas iterasi tercapai pada langkah |Iteration limit reached at step ",
+              ? "Pusat kelompok sudah stabil setelah |Group centers settled after "
+              : "Pusat kelompok belum stabil, tetapi proses berhenti di batas maksimum, yaitu |Group centers had not settled, but the process stopped at the maximum of ",
           )}
           {r.frames.length - 1}{" "}
-          {t("iterasi. Inertia awal|iterations. Initial inertia")}{" "}
+          {t("putaran. Inertia awal|rounds. Starting inertia")}{" "}
           {fmt(r.frames[0].inertia)}.{" "}
           {t(
-            "Pada setiap langkah, titik memilih pusat terdekat. Pusat lalu berpindah ke rata-rata anggota kelompok.|At each step, points choose the nearest center. Centers move to the mean of their assigned points.",
+            "Di setiap putaran, tiap titik memilih pusat yang paling dekat, lalu pusat berpindah ke rata-rata anggotanya.|In every round, each point picks its nearest center, then each center moves to the average of its members.",
           )}
         </p>
       )}
       {r.train != null && (
         <p>
-          {t("Skor latih|Training score")} ({r.classes ? "Accuracy" : "R²"}){" "}
-          {fmt(r.train)} · {r.testIds.length}{" "}
+          {t("Skor pada data latih|Score on training data")} (
+          {r.classes ? "Accuracy" : "R²"}) {fmt(r.train)} · {r.testIds.length}{" "}
           {t(
-            "contoh uji. Selisih besar bisa menandakan overfitting.|test cases. A wide gap can indicate overfitting.",
+            "contoh uji. Kalau skor latih jauh lebih tinggi daripada skor uji, model mungkin terlalu menghafal data latih (overfitting).|test examples. If the training score is much higher than the test score, the model may be memorizing the training data (overfitting).",
           )}
         </p>
       )}
       {r.limit && (
         <p>
           {t(
-            "Batas iterasi tercapai sebelum konvergensi.|Iteration limit reached before convergence.",
+            "Model berhenti karena batas putaran sudah tercapai, padahal hasilnya belum stabil. Coba naikkan batas putaran.|The model stopped because it hit the round limit before its result settled. Try raising the round limit.",
           )}
         </p>
       )}
@@ -1091,9 +1115,9 @@ function Results({ r }: { r: any }) {
               0,
             )}{" "}
             / {r.testIds.length}{" "}
-            {t("prediksi uji benar.|correct test predictions.")}{" "}
+            {t("tebakan pada data uji benar.|guesses on the test data were correct.")}{" "}
             {t(
-              "Baris menunjukkan kelas aktual dan kolom menunjukkan prediksi. Diagonal berisi prediksi benar.|Rows are actual classes and columns are predictions. Diagonal counts are correct.",
+              "Pada tabel di bawah, baris adalah kategori sebenarnya dan kolom adalah tebakan model. Angka di diagonal (dari kiri atas ke kanan bawah) adalah tebakan yang benar.|In the table below, rows are the real categories and columns are the model's guesses. The numbers on the diagonal (top left to bottom right) are the correct guesses.",
             )}
           </p>
           <div className="scroll">
@@ -1125,7 +1149,7 @@ function Results({ r }: { r: any }) {
       {r.tree && (
         <pre>
           {t(
-            "Aturan pada skala model, hingga kedalaman 5|Rules on the model scale, up to depth 5",
+            "Aturan yang dipelajari pohon (maksimal 5 tingkat). Angkanya memakai skala model, jadi bisa berbeda dari angka asli.|Rules the tree learned (up to 5 levels). The numbers use the model's scale, so they may differ from the original numbers.",
           )}
           <br />
           {r.tree}
@@ -1134,7 +1158,7 @@ function Results({ r }: { r: any }) {
       {r.distances && (
         <p>
           {t(
-            "Jarak ke tetangga untuk titik uji pertama|Neighbor distances for first test point",
+            "Jarak titik uji pertama ke tetangga-tetangganya|Distance from the first test point to its neighbors",
           )}{" "}
           · {r.distances.map(fmt).join(" / ")}
         </p>

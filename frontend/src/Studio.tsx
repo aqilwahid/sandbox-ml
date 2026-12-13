@@ -62,7 +62,9 @@ export function Upload({
     >
       <label className="drop">
         <UploadCloud />
-        {t("Tarik berkas ke sini atau pilih berkas|Drop a file here or browse")}
+        {t(
+          "Tarik berkas ke sini, atau klik untuk memilih berkas|Drag a file here, or click to choose one",
+        )}
         <small>CSV · TSV · XLS · XLSX · JSON · {limit} MB</small>
         <input
           hidden
@@ -77,7 +79,7 @@ export function Upload({
       </label>
       <div className="row wrap">
         <label>
-          {t("Pemisah|Delimiter")}
+          {t("Pemisah antar kolom|Column separator")}
           <select name="delimiter">
             <option>,</option>
             <option>;</option>
@@ -94,8 +96,10 @@ export function Upload({
         <label>
           {t("Baris pertama|First row")}
           <select name="header">
-            <option value="true">{t("Nama kolom|Headers")}</option>
-            <option value="false">Data</option>
+            <option value="true">
+              {t("Nama kolom|Column names")}
+            </option>
+            <option value="false">{t("Data biasa|Regular data")}</option>
           </select>
         </label>
         {sheets.length > 1 && (
@@ -112,7 +116,7 @@ export function Upload({
         )}
         {file && (
           <button disabled={progress >= 0}>
-            {t("Baca ulang|Reload")} {file.name}
+            {t("Baca ulang berkas|Read again")} {file.name}
           </button>
         )}
       </div>
@@ -140,13 +144,13 @@ export function Profile({ d }: { d: DataSet }) {
                 "Kolom|Column",
                 "Tipe|Type",
                 "Kosong|Missing",
-                "Unik|Distinct",
+                "Nilai berbeda|Distinct values",
                 "Min",
                 "Q1",
                 "Median",
                 "Q3",
                 "Max",
-                "Rerata|Mean",
+                "Rata-rata|Mean",
                 "σ",
                 "Pencilan|Outliers",
               ].map((s) => (
@@ -203,7 +207,7 @@ export function Profile({ d }: { d: DataSet }) {
       </div>
       <small>
         {t(
-          "Nilai kosong perlu ditangani sebelum pelatihan. Kuartil membagi data terurut menjadi empat bagian. σ mengukur sebaran dari rerata. Pencilan berada lebih dari 1,5 rentang antarkuartil di luar Q1–Q3 dan belum tentu salah.|Handle missing values before fitting. Quartiles divide sorted values into fourths. σ measures spread around the mean. Outliers lie over 1.5 interquartile ranges outside Q1–Q3 and may be valid.",
+          "Sel yang kosong perlu ditangani sebelum model dilatih. Q1, Median, dan Q3 membagi data yang sudah diurutkan menjadi empat bagian sama banyak. σ menunjukkan seberapa menyebar angka dari rata-ratanya. Pencilan adalah nilai yang jauh di luar kebanyakan data. Belum tentu salah, tetapi perlu dicek.|Empty cells need handling before the model is trained. Q1, Median, and Q3 split the sorted data into four equal parts. σ shows how spread out the numbers are around the average. Outliers are values far outside most of the data. They are not necessarily wrong, but worth checking.",
         )}
       </small>
     </section>
@@ -278,7 +282,7 @@ export function Editor({
       </div>
       <small>
         {t(
-          "Edit sel lalu tekan Enter. Klik nama kolom untuk mengganti nama.|Edit cells and press Enter. Click a heading to rename it.",
+          "Klik sebuah sel untuk mengubah isinya, lalu tekan Enter. Klik nama kolom untuk menggantinya.|Click a cell to change its content, then press Enter. Click a column name to rename it.",
         )}
       </small>
       <div className="scroll">

@@ -276,7 +276,8 @@ export function Chart({ data, original, c, r, edit, update }: Props) {
             ))}
           </div>
           <label>
-            Episode {episode + 1} · Reward {fmt(r.rewards[episode])}
+            {t("Percobaan|Attempt")} {episode + 1} · {t("Hadiah|Reward")}{" "}
+            {fmt(r.rewards[episode])}
             <input
               type="range"
               min={0}
@@ -291,7 +292,7 @@ export function Chart({ data, original, c, r, edit, update }: Props) {
           </label>
           <small>
             {t(
-              "Klik petak untuk mengubah rintangan. Panah menunjukkan kebijakan akhir. Titik memutar ulang lintasan.|Click cells to toggle walls. Arrows show final policy. The dot replays the recorded path.",
+              "Klik sebuah petak untuk menaruh atau menghapus tembok. Panah menunjukkan arah yang akhirnya dipilih agen di tiap petak. Titik bulat bergerak mengikuti rute yang direkam.|Click a cell to add or remove a wall. Arrows show the direction the agent finally chose in each cell. The round dot moves along the recorded route.",
             )}
           </small>
         </>
@@ -489,7 +490,7 @@ export function Chart({ data, original, c, r, edit, update }: Props) {
           {r.classes && !r.loss && (
             <small>
               {t(
-                "Warna titik menunjukkan kelas asli, tepi gelap menandai sampel uji. Jika tepat dua fitur dipilih, warna latar memperkirakan kelas model.|Point colors indicate true classes, dark outlines indicate test cases. With exactly two features, background estimates model classes.",
+                "Warna titik menunjukkan kategori yang sebenarnya, dan titik bertepi gelap adalah data uji. Kalau tepat dua fitur dipilih, warna latar memperlihatkan tebakan model di setiap area.|Point colors show the real category, and dark-outlined points are test data. When exactly two features are chosen, the background color shows the model's guess in each area.",
               )}
             </small>
           )}
@@ -500,30 +501,30 @@ export function Chart({ data, original, c, r, edit, update }: Props) {
             c.features.length === 1 && (
               <small>
                 {t(
-                  "Satu fitur ditampilkan pada garis horizontal. Sumbu kedua tetap nol.|A single feature is shown along a horizontal line. The second axis stays at zero.",
+                  "Hanya satu fitur yang dipilih, jadi titik berjajar di garis mendatar. Sumbu yang satunya hanya hiasan dan selalu nol.|Only one feature is chosen, so the points line up along a horizontal line. The other axis is only for show and always zero.",
                 )}
               </small>
             )}
           <small className="hint">
             {points.length > 1200
               ? t(
-                  "Hanya 1.200 titik pertama ditampilkan. |First 1,200 points shown. ",
+                  "Yang ditampilkan hanya 1.200 titik pertama. |Only the first 1,200 points are shown. ",
                 )
               : ""}
             {t(
               editable
                 ? mode === 1
-                  ? "Klik grafik untuk menambah titik. Kolom lain akan kosong.|Click to add a point. Other fields will be empty."
+                  ? "Klik di grafik untuk menambah titik. Kolom lainnya akan dibiarkan kosong.|Click on the chart to add a point. The other columns will be left empty."
                   : mode === 2
-                    ? "Klik titik untuk menghapusnya.|Click a point to delete it."
+                    ? "Klik sebuah titik untuk menghapusnya.|Click a point to delete it."
                     : series
-                      ? "Geser titik aktual secara vertikal. Titik baru ditambahkan di akhir.|Drag actual points vertically. New points append to the end."
-                      : "Geser titik untuk mengubah data dan menghitung ulang model.|Drag a point to edit data and recompute the model."
+                      ? "Seret titik data ke atas atau ke bawah. Titik baru ditambahkan di bagian akhir.|Drag a data point up or down. New points are added at the end."
+                      : "Seret sebuah titik untuk mengubah datanya. Model akan langsung menghitung ulang.|Drag a point to change its data. The model recalculates right away."
                 : r.loss
-                  ? "Loss mengukur kesalahan per epoch. Nilai kecil di data latih belum menjamin hasil uji yang baik.|Loss measures error per epoch. Low training loss does not guarantee test performance."
+                  ? "Kurva ini menunjukkan kesalahan model di setiap putaran latihan (loss). Kesalahan yang kecil pada data latih belum menjamin hasil yang bagus pada data uji.|This curve shows the model's error in each training round (loss). A small error on the training data doesn't guarantee a good result on test data."
                   : multi
-                    ? "Setiap titik mewakili satu prediksi uji.|Each point represents one test prediction."
-                    : "Proyeksi dua dimensi dapat menyembunyikan pola pada fitur lain.|A two-dimensional projection can hide other patterns.",
+                    ? "Setiap titik adalah satu tebakan pada data uji.|Each point is one guess on the test data."
+                    : "Gambar dua dimensi bisa menyembunyikan pola yang ada di fitur lainnya.|A two-dimensional picture can hide patterns that live in the other features.",
             )}
           </small>
         </>

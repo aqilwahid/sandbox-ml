@@ -47,7 +47,7 @@ test("nine labs and localization", async ({ page }) => {
   }
   await page.getByText("ID", { exact: true }).click();
   await page.reload();
-  await expect(page.getByText("Configuration", { exact: true })).toBeVisible();
+  await expect(page.getByText("Model settings", { exact: true })).toBeVisible();
 });
 test("upload, profile, edit, undo, train and reset", async ({ page }) => {
   await page.getByText("Studio Dataset", { exact: true }).click();
@@ -67,7 +67,7 @@ test("upload, profile, edit, undo, train and reset", async ({ page }) => {
   await expect(cell).toHaveValue("1");
   await page.getByText("Linear Regression", { exact: true }).click();
   await expect(page.locator(".metrics h2").first()).toHaveText("0");
-  await page.getByTitle("Reset parameter").click();
+  await page.getByTitle("Kembalikan pengaturan awal").click();
   await expect(page.locator(".metrics")).toBeVisible();
 });
 test("simulation playback and validation", async ({ page }) => {
@@ -77,9 +77,9 @@ test("simulation playback and validation", async ({ page }) => {
   await expect(page.locator(".transport")).toContainText("Iterasi 1");
   await page.locator("input[type=number]").first().fill("12");
   await expect(page.getByRole("alert")).toContainText(
-    "Konfigurasi tidak valid",
+    "Pengaturan tidak valid",
   );
-  await page.getByTitle("Reset parameter").click();
+  await page.getByTitle("Kembalikan pengaturan awal").click();
   await expect(page.locator(".metrics")).toBeVisible();
 });
 
