@@ -28,7 +28,7 @@ import {
   Redo2,
   Table2,
   ChartScatter,
-  Lightbulb,
+  ClipboardCheck,
   GraduationCap,
   FlaskConical,
   Trash2,
@@ -53,6 +53,8 @@ import {
 } from "./core";
 import { Profile, Editor, Upload as ImportData } from "./Studio";
 import { Chart } from "./Chart";
+import { TheoryDiagram } from "./TheoryDiagram";
+import { Summary } from "./Summary";
 import { SulutGoCase } from "./SulutGoCase";
 import { BankCase, Importance } from "./BankCase";
 import "@fontsource-variable/dm-sans";
@@ -88,7 +90,7 @@ const groupHints = [
   "Jaringan saraf tiruan yang bisa mempelajari pola yang rumit.|Artificial neural networks that can learn complicated patterns.",
 ];
 const modeHint =
-  "Terpandu: ada tantangan untuk dicoba. Eksperimen: tampilan lebih ringkas. Lanjutan: menampilkan rumus, pengaturan tambahan, dan unduhan skrip Python.|Guided: includes challenges to try. Playground: a more compact view. Advanced: shows formulas, extra settings, and a Python script download.";
+  "Mode terpandu membantu membaca hasil. Mode eksperimen lebih ringkas. Mode lanjutan menampilkan rumus, pengaturan tambahan, dan unduhan skrip Python.|Guided mode helps interpret results. Playground mode is more compact. Advanced mode shows formulas, extra settings, and a Python script download.";
 const modes = [
   "Mode Terpandu|Guided Mode",
   "Mode Eksperimen|Playground Mode",
@@ -335,7 +337,7 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
       disabled={busy}
       onClick={() => {
         rerun(retry + 1);
-        select(0);
+        if (tab !== 3) select(0);
       }}
     >
       <Play fill="currentColor" />
@@ -558,65 +560,74 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
             <div className="workspace">
               <div className="stack">
                 <div className="tabs row">
-                  {[ChartScatter, Table2, BookOpen].map((Icon, i) =>
-                    rl && i === 1 ? null : (
-                      <button
-                        key={i}
-                        className={tab === i ? "chosen" : ""}
-                        onClick={() => select(i)}
-                      >
-                        <Icon />
-                        {t(
-                          ["Visualisasi|Visualization", "Data", "Teori|Theory"][
-                            i
-                          ],
-                        )}
-                      </button>
-                    ),
+                  {[ChartScatter, Table2, BookOpen, ClipboardCheck].map(
+                    (Icon, i) =>
+                      rl && i === 1 ? null : (
+                        <button
+                          key={i}
+                          className={tab === i ? "chosen" : ""}
+                          onClick={() => select(i)}
+                        >
+                          <Icon />
+                          {t(
+                            [
+                              "Visualisasi|Visualization",
+                              "Data",
+                              "Teori|Theory",
+                              "Kesimpulan|Conclusion",
+                            ][i],
+                          )}
+                        </button>
+                      ),
                   )}
                 </div>
-                {tab === 0 && (
+                {(tab === 0 || tab === 3) && (
                   <>
                     {r ? (
-                      <>
-                        {!r.loss &&
-                          name === "bank" &&
-                          c.target === "Deposito" &&
-                          r.classes && <BankCase data={d} result={r} />}
-                        {!r.loss &&
-                          name === "sulutgo" &&
-                          c.target === "Nonaktif 30 hari ke depan" &&
-                          r.classes && (
-                            <SulutGoCase run={{ data: d, result: r }} />
+                      tab === 3 ? (
+                        <Summary c={c} lab={lab} result={r} />
+                      ) : (
+                        <>
+                          {!r.loss &&
+                            name === "bank" &&
+                            c.target === "Deposito" &&
+                            r.classes && <BankCase data={d} result={r} />}
+                          {!r.loss &&
+                            name === "sulutgo" &&
+                            c.target === "Nonaktif 30 hari ke depan" &&
+                            r.classes && (
+                              <SulutGoCase run={{ data: d, result: r }} />
+                            )}
+                          {r.importance && (
+                            <Importance
+                              values={r.importance}
+                              names={c.features}
+                            />
                           )}
-                        {r.importance && (
-                          <Importance
-                            values={r.importance}
-                            names={c.features}
-                          />
-                        )}
-                        {(!r.importance || c.features.length === 2) && (
-                          <Chart
-                            original={versions[0]}
-                            data={d}
-                            r={r}
-                            c={c}
-                            edit={edit}
-                            update={update}
-                          />
-                        )}
-                        {r.loss &&
-                          name === "bank" &&
-                          c.target === "Deposito" && (
-                            <BankCase data={d} result={r} />
+                          {(!r.importance || c.features.length === 2) && (
+                            <Chart
+                              original={versions[0]}
+                              data={d}
+                              r={r}
+                              c={c}
+                              edit={edit}
+                              update={update}
+                            />
                           )}
-                        {r.loss &&
-                          name === "sulutgo" &&
-                          c.target === "Nonaktif 30 hari ke depan" && (
-                            <SulutGoCase run={{ data: d, result: r }} />
-                          )}
-                        <Results r={r} />
-                      </>
+                          {r.loss &&
+                            name === "bank" &&
+                            c.target === "Deposito" && (
+                              <BankCase data={d} result={r} />
+                            )}
+                          {r.loss &&
+                            name === "sulutgo" &&
+                            c.target === "Nonaktif 30 hari ke depan" && (
+                              <SulutGoCase run={{ data: d, result: r }} />
+                            )}
+                          <Results r={r} />
+                          <Summary c={c} lab={lab} result={r} />
+                        </>
+                      )
                     ) : (
                       <section className="card pad">
                         {busy
@@ -637,20 +648,23 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                   <>
                     {undo}
                     <Editor d={d} edit={edit} />
-                    <Profile d={d} />
+                    <Profile d={d} name={name} />
                   </>
                 )}
                 {(tab === 2 || mode === 2) && (
                   <div className="card pad">
                     <h3>{lab.name}</h3>
                     <p>{t(lab.about)}</p>
+                    {tab === 2 && <TheoryDiagram model={key} />}
                     <pre>{lab.formula}</pre>
                     {Object.values(lab.params).map((s) => (
                       <p key={s.name}>
-                        {t(s.name)} · {s.min}–{s.max} ({t("bawaan|default")}{" "}
-                        {fmt(s.default)})<small>{t(s.help)}</small>
+                        {t(s.name)} · {fmt(s.min)}–{fmt(s.max)} (
+                        {t("bawaan|default")} {fmt(s.default)})
+                        <small>{t(s.help)}</small>
                       </p>
                     ))}
+                    {key === "logistic" && <p>{t("C")}</p>}
                     {mode === 2 && (
                       <>
                         <pre>{JSON.stringify(c, null, 2)}</pre>
@@ -664,15 +678,6 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                         </small>
                       </>
                     )}
-                  </div>
-                )}
-                {mode !== 1 && (
-                  <div className="card pad">
-                    <h3>
-                      <Lightbulb />
-                      {t("Tantangan|Challenge")}
-                    </h3>
-                    <p>{t(lab.challenge)}</p>
                   </div>
                 )}
               </div>
@@ -838,6 +843,21 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                       />
                     )}
                     <small>{t(s.help)}</small>
+                    {k === "C" &&
+                      c.params.C >= s.min &&
+                      c.params.C <= s.max && (
+                        <small className="c-feedback" aria-live="polite">
+                          <strong>C = {fmt(c.params.C)}</strong>
+                          {" · "}
+                          {t(
+                            c.params.C < s.default
+                              ? "Penalti lebih kuat daripada nilai bawaan. Periksa apakah model mulai melewatkan pola.|Stronger penalty than the default. Check whether the model misses patterns."
+                              : c.params.C > s.default
+                                ? "Penalti lebih lemah daripada nilai bawaan. Perhatikan risiko overfitting.|Weaker penalty than the default. Watch for overfitting."
+                                : "Nilai bawaan. Coba 0,1 dan 10 untuk membandingkan pengaruhnya.|Default value. Try 0.1 and 10 to compare their effects.",
+                          )}
+                        </small>
+                      )}
                   </label>
                 ))}
                 {key === "means" && (
@@ -935,7 +955,7 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
                 <div>{picker}</div>
                 {undo}
               </div>
-              <Profile d={d} />
+              <Profile d={d} name={name} />
               <div className="card pad">
                 <h3>
                   {t(
@@ -1105,8 +1125,29 @@ function App({ lib, initial }: { lib: Library; initial: DataSet }) {
               {page === "terms" ? (
                 Object.entries(terms)
                   .slice(Object.keys(terms).indexOf("Inertia"))
-                  .filter(([n]) =>
-                    n.toLowerCase().includes(query.toLowerCase()),
+                  .map(([n, s]) => [
+                    n === "C"
+                      ? "C · Logistic Regression"
+                      : n.includes("|")
+                        ? t(n)
+                        : n,
+                    s,
+                  ])
+                  .filter(([n, s]) => {
+                    const q = query.trim().toLowerCase();
+                    return (
+                      n.toLowerCase().includes(q) ||
+                      (q.length > 1 && t(s).toLowerCase().includes(q))
+                    );
+                  })
+                  .sort(
+                    ([a], [b]) =>
+                      Number(
+                        b.toLowerCase().startsWith(query.trim().toLowerCase()),
+                      ) -
+                      Number(
+                        a.toLowerCase().startsWith(query.trim().toLowerCase()),
+                      ),
                   )
                   .map(([n, s]) => (
                     <section key={n} className="card pad">

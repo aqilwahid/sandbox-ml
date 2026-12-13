@@ -774,3 +774,146 @@ input[type="range"] {
 .importance strong {
   text-align: right;
 }
+.dataset-story,
+.theory-diagram {
+  background: var(--ground);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+}
+.dataset-story {
+  display: grid;
+  grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+}
+.dataset-story img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+}
+.dataset-story figure {
+  margin: 0;
+  min-width: 0;
+}
+.dataset-story svg {
+  width: 100%;
+  max-height: 180px;
+  color: var(--accent);
+  display: block;
+}
+.dataset-story figcaption {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.dataset-story .importance {
+  grid-template-columns: minmax(0, 1fr) 36% auto;
+}
+.dataset-story small,
+.theory-diagram figcaption {
+  line-height: 1.6;
+  font-size: 13px;
+  color: var(--muted);
+}
+.theory-diagram svg {
+  display: block;
+  background: #fff;
+  border-radius: 8px;
+  width: 100%;
+  max-height: 300px;
+  margin: 12px 0;
+}
+.theory-diagram {
+  min-width: 0;
+}
+.card:has(> .dataset-story) {
+  container-type: inline-size;
+}
+@container (max-width:720px) {
+  .dataset-story {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+@media (max-width: 550px) {
+  .theory-diagram,
+  .dataset-story {
+    padding: 10px;
+  }
+  .theory-diagram svg {
+    width: 100%;
+  }
+  .dataset-story .importance {
+    grid-template-columns: minmax(0, 1fr) 32% auto;
+  }
+}
+.dataset-story .case-art {
+  overflow: hidden;
+  border-radius: 10px;
+  background: #102c4b;
+}
+.dataset-story .case-art img {
+  border-radius: 0;
+}
+.dataset-story .case-art figcaption {
+  position: relative;
+  text-align: left;
+  color: white;
+  padding: 18px;
+  margin-top: -42px;
+  background: rgba(10, 35, 65, 0.94);
+}
+.case-art span {
+  font-weight: 550;
+  color: #abd8ff;
+  display: block;
+  margin-bottom: 5px;
+}
+.case-art strong {
+  font-size: clamp(16px, 1.8cqw, 21px);
+  line-height: 1.25;
+  display: block;
+  text-wrap: balance;
+}
+.dataset-story > div > figure {
+  margin-top: 14px;
+}
+.dataset-story > div > figure svg {
+  max-height: 130px;
+}
+.c-feedback {
+  padding: 10px 12px;
+  background: var(--soft);
+  border-radius: 8px;
+  color: var(--ink);
+}
+@container (max-width:440px) {
+  .dataset-story .case-art figcaption {
+    padding: 12px;
+    margin-top: -24px;
+  }
+}
+.outcome p {
+  margin-bottom: 0;
+}
+.outcome h3 svg {
+  color: var(--accent);
+}
+.tabs {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+@media (max-width: 600px) {
+  .tabs {
+    column-gap: 0;
+    justify-content: space-between;
+  }
+  .tabs button {
+    font-size: 12px;
+  }
+  .tabs button svg {
+    display: none;
+  }
+}

@@ -23,8 +23,12 @@ Untuk sesi berikutnya, cukup klik **START.bat** dari folder yang sama. Peserta y
 
 - Linear Regression, Logistic Regression, K-Nearest Neighbors, Decision Tree, Random Forest, K-Means, PCA, Moving Average, Grid World dengan Q-Learning dan Multilayer Perceptron.
 - Sepuluh dataset bawaan, tabel yang dapat diedit, profil statistik, imputasi, penskalaan dan pembagian latih–uji sesuai tugas.
-- Grafik SVG interaktif, metrik, penjelasan parameter, tantangan singkat, tiga mode belajar dan dua tema.
+- Grafik SVG interaktif, metrik, penjelasan parameter, ilustrasi profil dataset, diagram teori serta kesimpulan dan rekomendasi untuk setiap hasil, tiga mode belajar dan dua tema.
 - Penyimpanan eksperimen di IndexedDB. Mode Lanjutan menyediakan skrip Python yang berisi data kerja. Simpan skrip di akar proyek lalu jalankan dengan lingkungan Python proyek. Jangan bagikan skrip jika datanya pribadi.
+
+## Membaca hasil
+
+Buka tab **Kesimpulan** atau gulir ke bawah hasil evaluasi. Bagian **Kesimpulan** merangkum hasil eksperimen saat ini. **Rekomendasi** memberi langkah percobaan berikutnya. Untuk Logistic Regression, cari **C** di Glosarium atau buka tab Teori untuk memahami regularisasi.
 
 ## Praktikum klasifikasi
 

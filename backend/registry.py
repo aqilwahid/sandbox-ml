@@ -62,14 +62,14 @@ labs = {
         "iris",
         "Menebak kategori, misalnya jenis bunga, dengan menghitung peluang untuk tiap kategori. Cocok kalau batas antarkategori kira-kira lurus.|Guesses a category, such as a flower type, by working out the chance of each category. Works well when the boundaries between categories are roughly straight.",
         "P(y=1) = 1 / (1 + exp(−w·x − b))",
-        "Kecilkan nilai C, lalu lihat bagaimana batas antarkategori berubah.|Make C smaller, then watch how the boundaries between categories change.",
+        "Coba C = 0,1 lalu C = 10 dengan fitur dan pembagian data yang sama. Bandingkan batas kelas dan selisih akurasi latih dan uji. C yang lebih besar belum tentu lebih baik.|Try C = 0.1 and C = 10 with the same features and split. Compare class boundaries and the train–test accuracy gap. A larger C is not always better.",
         dict(
             C=param(
-                "C (kelonggaran model)|C (model flexibility)",
+                "C (regularisasi)|C (regularization)",
                 1,
                 0.1,
                 10,
-                "Nilai kecil membuat model lebih sederhana dan tidak terlalu mengikuti data latih, sehingga lebih jarang menghafal. Nilai besar membuatnya mengikuti data latih lebih ketat.|A small value keeps the model simple so it follows the training data less closely and memorizes less. A large value makes it follow the training data more tightly.",
+                "Regularisasi membatasi besarnya bobot fitur. Makin kecil C, makin kuat batasannya. Makin besar C, makin bebas model menyesuaikan diri dengan data latih.|Regularization discourages large feature weights. Smaller C means stronger regularization. Larger C lets the model fit the training data more closely.",
                 0.1,
             ),
             test=test,

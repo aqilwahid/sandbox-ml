@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DatasetStory } from "./DatasetStory";
 import { UploadCloud, Copy, Trash2, Plus } from "lucide-react";
 import { type DataSet, t, fmt, numeric, blank } from "./core";
 export function Upload({
@@ -96,9 +97,7 @@ export function Upload({
         <label>
           {t("Baris pertama|First row")}
           <select name="header">
-            <option value="true">
-              {t("Nama kolom|Column names")}
-            </option>
+            <option value="true">{t("Nama kolom|Column names")}</option>
             <option value="false">{t("Data biasa|Regular data")}</option>
           </select>
         </label>
@@ -125,7 +124,7 @@ export function Upload({
     </form>
   );
 }
-export function Profile({ d }: { d: DataSet }) {
+export function Profile({ d, name }: { d: DataSet; name: string }) {
   const nums = numeric(d);
   return (
     <section className="card pad">
@@ -136,6 +135,7 @@ export function Profile({ d }: { d: DataSet }) {
         {d.rows.length - new Set(d.rows.map((r) => JSON.stringify(r))).size}{" "}
         {t("duplikat|duplicates")}
       </p>
+      <DatasetStory name={name} d={d} />
       <div className="scroll">
         <table>
           <thead>
